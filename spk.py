@@ -1,13 +1,3 @@
-"""
-spk.py - Sistem Pendukung Keputusan (SPK) risiko kematian neonatal
-Dikelola oleh: Anggota 6 (aturan klinis, validasi, kasus uji)
-Dipakai oleh : app.py (dashboard, Anggota 5) dan notebook bagian 5
-
-SPK menggabungkan dua sumber penilaian:
-  1. ATURAN klinis berbasis poin (mudah dijelaskan, bersumber literatur)
-  2. MODEL ML (Random Forest) yang menghasilkan probabilitas meninggal
-Tingkat risiko akhir = yang TERTINGGI di antara keduanya (prinsip kehati-hatian).
-"""
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
@@ -22,19 +12,18 @@ TARGET = "Neonatal_Outcome"
 URUT = ["RENDAH", "SEDANG", "TINGGI"]
 
 # ---------------------------------------------------------------------------
-# 1. ATURAN KLINIS  (Anggota 6: lengkapi kolom 'sumber' dengan sitasi IEEE [n] dari literatur)
-#    Tiap aturan: nama, poin, fungsi pemeriksa (x = dict input), sumber
+# 1. ATURAN KLINIS
 # ---------------------------------------------------------------------------
 ATURAN = [
-    {"nama": "Berat lahir sangat rendah (< 1,5 kg)", "poin": 3, "cek": lambda x: x["bw"] < 1.5, "sumber": "[isi sumber]"},
-    {"nama": "Berat lahir rendah (1,5 - 2,5 kg)", "poin": 2, "cek": lambda x: 1.5 <= x["bw"] < 2.5, "sumber": "[isi sumber]"},
-    {"nama": "Sangat prematur (usia gestasi < 32 minggu)", "poin": 3, "cek": lambda x: x["ga"] < 32, "sumber": "[isi sumber]"},
-    {"nama": "Prematur (usia gestasi 32 - 36 minggu)", "poin": 2, "cek": lambda x: 32 <= x["ga"] < 37, "sumber": "[isi sumber]"},
-    {"nama": "Komplikasi asfiksia atau sepsis", "poin": 3, "cek": lambda x: x["comp"] in ("Asphyxia", "Sepsis"), "sumber": "[isi sumber]"},
-    {"nama": "Komplikasi preeklamsia", "poin": 1, "cek": lambda x: x["comp"] == "Preeclampsia", "sumber": "[isi sumber]"},
-    {"nama": "Usia ibu berisiko (< 20 atau > 35 tahun)", "poin": 1, "cek": lambda x: x["ma"] < 20 or x["ma"] > 35, "sumber": "[isi sumber]"},
-    {"nama": "Kunjungan antenatal kurang dari 4 kali", "poin": 1, "cek": lambda x: x["anc"] < 4, "sumber": "[isi sumber]"},
-    {"nama": "Persalinan di rumah (tanpa fasilitas kesehatan)", "poin": 1, "cek": lambda x: x["place"] == "Home", "sumber": "[isi sumber]"},
+    {"nama": "Berat lahir sangat rendah (< 1,5 kg)", "poin": 3, "cek": lambda x: x["bw"] < 1.5, "sumber": "UNICEF-WHO 2004; Dhaded dkk. 2020"},
+    {"nama": "Berat lahir rendah (1,5 - 2,5 kg)", "poin": 2, "cek": lambda x: 1.5 <= x["bw"] < 2.5, "sumber": "UNICEF-WHO 2004; Sampurna dkk. 2023"},
+    {"nama": "Sangat prematur (usia gestasi < 32 minggu)", "poin": 3, "cek": lambda x: x["ga"] < 32, "sumber": "WHO 2023 (kelahiran prematur); Dhaded dkk. 2020"},
+    {"nama": "Prematur (usia gestasi 32 - 36 minggu)", "poin": 2, "cek": lambda x: 32 <= x["ga"] < 37, "sumber": "WHO 2023 (kelahiran prematur); Dhaded dkk. 2020"},
+    {"nama": "Komplikasi asfiksia atau sepsis", "poin": 3, "cek": lambda x: x["comp"] in ("Asphyxia", "Sepsis"), "sumber": "WHO 2024 (kematian neonatal); Sampurna dkk. 2023"},
+    {"nama": "Komplikasi preeklamsia", "poin": 1, "cek": lambda x: x["comp"] == "Preeclampsia", "sumber": "WHO (pre-eklamsia); Sigei dkk. 2023"},
+    {"nama": "Usia ibu berisiko (< 20 atau > 35 tahun)", "poin": 1, "cek": lambda x: x["ma"] < 20 or x["ma"] > 35, "sumber": "WHO 2024 (kehamilan remaja); batas > 35 tahun mengikuti konvensi klinis"},
+    {"nama": "Kunjungan antenatal kurang dari 4 kali", "poin": 1, "cek": lambda x: x["anc"] < 4, "sumber": "Dhaded dkk. 2020; Kemenkes 2025; WHO 2023"},
+    {"nama": "Persalinan di rumah (tanpa fasilitas kesehatan)", "poin": 1, "cek": lambda x: x["place"] == "Home", "sumber": "WHO 2024 (kematian neonatal)"},
 ]
 BATAS_SEDANG, BATAS_TINGGI = 3, 5          # skor >= 3 sedang, skor >= 5 tinggi
 BATAS_PROB_SEDANG, BATAS_PROB_TINGGI = 0.30, 0.60
