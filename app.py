@@ -27,6 +27,9 @@ st.markdown("""
 <style>
     .stApp { background-color: #F4F7FC; }
     [data-testid="stSidebar"] { background-color: #142B4A; }
+    [data-testid="stSidebar"] * {
+    color: white !important;
+    }
     h1, h2, h3 { color: #142B4A; }
     .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
     [data-testid="stMetric"] {
@@ -206,7 +209,7 @@ with tab_ringkasan:
 
     with right:
         st.markdown("**Statistik deskriptif variabel numerik**")
-        st.dataframe(df[NUM].describe().T, use_container_width=True)
+        st.dataframe(df[NUM].describe().T.round(2), use_container_width=True)
 
     st.markdown("**Distribusi variabel numerik**")
     selected_numeric = st.selectbox(
@@ -322,6 +325,12 @@ with tab_prediksi:
             "Usia gestasi (minggu)", min_value=20, max_value=44,
             value=36, step=1
         )
+
+        st.caption(
+            "Data latih mencakup usia gestasi 28-41 minggu. "
+            "Input di luar rentang itu adalah ekstrapolasi."
+        )
+
         maternal_age = st.number_input(
             "Usia ibu (tahun)", min_value=14, max_value=55,
             value=28, step=1
@@ -397,7 +406,7 @@ with tab_prediksi:
 # SIDEBAR
 with st.sidebar:
     st.title("Neonatal ML")
-    st.write("Dashboard Anggota 5")
+    st.write("Projek Akhir Pembelajaran Mesin")
     st.divider()
     st.write(f"Jumlah baris dataset: **{len(df)}**")
     st.write(f"Jumlah fitur: **{len(NUM) + len(CAT)}**")
